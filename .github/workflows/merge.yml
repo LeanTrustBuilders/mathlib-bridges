@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q "git+https://github.com/LeanTrustBuilders/bridge-gen@v0.2.0"
+      - run: pip install -q "git+https://github.com/LeanTrustBuilders/bridge-gen@v0.2.1"
       - name: Check and merge
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
