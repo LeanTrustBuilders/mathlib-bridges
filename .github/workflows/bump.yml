@@ -1,0 +1,86 @@
+name: Bump
+
+# When the library this repository serves (the variable BRIDGES_LIBRARY, the repository of its dataset
+# releases; LeanMachineLearning/LML by default) has moved to a newer Mathlib, moves this repository to
+# it: a new bridges module from the Mathlib pinned here, its goals the Mathlib and Lean core
+# declarations rewritten under the library's declarations, proved by the ladder where it can
+# (bridge-gen bump). The bridges bot opens a pull request with it, which merge.yml merges once it
+# builds. Checks daily; `old` and `new` (the library's commits) choose the two versions by hand.
+
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+    inputs:
+      old:
+        description: The library's commit on the Mathlib pinned here (default the newest such dataset)
+        default: ''
+      new:
+        description: The library's commit on the newer Mathlib (default its latest dataset)
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: bump
+
+jobs:
+  bump:
+    # until the bridges bot is set up (the variable BRIDGES_BOT), nothing to do
+    if: vars.BRIDGES_BOT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Make room for two Mathlibs
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+      - id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.BRIDGES_APP_ID }}
+          private-key: ${{ secrets.BRIDGES_APP_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app.outputs.token }}
+      - name: elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q "git+https://github.com/LeanTrustBuilders/bridge-gen@v0.2.0"
+      - name: Bump
+        id: bump
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          LIBRARY: ${{ vars.BRIDGES_LIBRARY || 'LeanMachineLearning/LML' }}
+          OLD: ${{ inputs.old }}
+          NEW: ${{ inputs.new }}
+        run: |
+          set -euo pipefail
+          bridge-gen bump --library "$LIBRARY" ${OLD:+--old "$OLD"} ${NEW:+--new "$NEW"} \
+            --work "$RUNNER_TEMP/bump" --summary "$RUNNER_TEMP/summary.json"
+          if [ -f "$RUNNER_TEMP/summary.json" ]; then echo "moved=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Open the pull request
+        if: steps.bump.outputs.moved == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          BOT: ${{ vars.BRIDGES_BOT }}
+        run: |
+          set -euo pipefail
+          s="$RUNNER_TEMP/summary.json"
+          old=$(jq -r .old.rev "$s"); new=$(jq -r .new.rev "$s")
+          branch="bump-${new:0:12}"
+          id=$(gh api "users/$BOT" --jq .id)
+          git switch -c "$branch"
+          git add -A
+          git -c user.name="$BOT" -c user.email="$id+$BOT@users.noreply.github.com" \
+            commit -q -m "Bridges from Mathlib ${old:0:7} into ${new:0:7}"
+          git push -q -f origin "$branch"
+          body=$(jq -r '"\(.library) moved from Mathlib `\(.old.rev[0:12])` (Lean \(.old.toolchain | split(":v")[1])) to `\(.new.rev[0:12])` (Lean \(.new.toolchain | split(":v")[1])).\n\n" +
+            "Declarations to bridge: \(.roots | length); proved by the ladder: \(.proved // 0)" +
+            (if .constants then "; cone of \(.constants) constants in \(.rounds) rounds." else "." end) +
+            (if (.blocked // {} | length) > 0 then "\n\nCannot be bridged (their cones hold a changed structure, inductive type or opaque constant): " + ([.blocked | keys[] | "`\(.)`"] | join(", ")) + "." else "" end) +
+            "\n\nThe goals left open become issues once this is merged."' "$s")
+          gh pr create --head "$branch" --title "Bridges from Mathlib ${old:0:7} into ${new:0:7}" --body "$body" \
+            || gh pr edit "$branch" --body "$body"

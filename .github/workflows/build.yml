@@ -1,8 +1,10 @@
 name: Build
 
-# Builds the bridges, and on main extracts the dataset and publishes it as the release
-# dataset-<commit12>. Lean runs code while elaborating, so the job that builds holds only a read
-# token; the job that publishes runs no Lean.
+# Builds the bridges and checks that each rests on Lean's standard axioms only; on a pull request,
+# also that it only adds bridges (unless the bridges bot opened it). On main, extracts the dataset,
+# publishes it as the release dataset-<commit12>, and files the goals still open as issues. Lean runs
+# code while elaborating, so the job that builds holds only a read token; the job that publishes runs
+# no Lean. A pull request that passes is merged by merge.yml.
 
 on:
   push:
@@ -20,10 +22,21 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: leanprover/lean-action@v1
         with:
           build: true
           use-mathlib-cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q "git+https://github.com/LeanTrustBuilders/bridge-gen@v0.2.0"
+      - name: Only bridges added
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != vars.BRIDGES_BOT
+        run: bridge-gen check --base "origin/${{ github.base_ref }}"
+      - name: Only Lean's standard axioms
+        run: bridge-gen axioms --module MathlibBridges
       - name: Extract the dataset
         if: github.event_name != 'pull_request'
         id: extract
@@ -46,6 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -65,3 +79,11 @@ jobs:
             gh release create "$tag" dataset.tar.gz -R "$GITHUB_REPOSITORY" --latest=false \
               --target "$GITHUB_SHA" --title "Dataset of $GITHUB_REPOSITORY at ${GITHUB_SHA:0:12}" --notes "$notes"
           fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q "git+https://github.com/LeanTrustBuilders/bridge-gen@v0.2.0"
+      - name: File the open goals as issues, close the settled ones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bridge-gen issues --dataset dataset --repo "$GITHUB_REPOSITORY"

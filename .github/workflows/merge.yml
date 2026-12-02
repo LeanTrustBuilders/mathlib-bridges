@@ -1,0 +1,50 @@
+name: Merge
+
+# Merges a pull request whose Build passed, as the bridges bot (a GitHub App whose id and private key
+# are the secrets BRIDGES_APP_ID and BRIDGES_APP_KEY, and whose login is the variable BRIDGES_BOT).
+# This workflow runs from main, never from the pull request: it checks again, on the pull request's
+# files, that a contribution only adds bridges to the bridges modules, so the Build that passed was
+# main's, with its checks. The bot's own pull requests (bump.yml) are merged as they are.
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  merge:
+    if: vars.BRIDGES_BOT != '' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.BRIDGES_APP_ID }}
+          private-key: ${{ secrets.BRIDGES_APP_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q "git+https://github.com/LeanTrustBuilders/bridge-gen@v0.2.0"
+      - name: Check and merge
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BOT: ${{ vars.BRIDGES_BOT }}
+        run: |
+          set -euo pipefail
+          read -r number author < <(gh pr list -R "$GITHUB_REPOSITORY" --state open --limit 200 \
+            --json number,headRefOid,author --jq ".[] | select(.headRefOid == \"$SHA\") | \"\(.number) \(.author.login)\"" | head -1) || true
+          if [ -z "${number:-}" ]; then echo "no open pull request at $SHA"; exit 0; fi
+          git fetch -q origin "pull/$number/head:pr-$number"
+          if [ "$author" != "$BOT" ] && [ "$author" != "app/${BOT%\[bot\]}" ]; then
+            # the pull request's files, read as text: nothing of it runs here
+            git checkout -q "pr-$number"
+            bridge-gen check --base origin/main
+          fi
+          gh pr merge "$number" -R "$GITHUB_REPOSITORY" --squash --match-head-commit "$SHA"

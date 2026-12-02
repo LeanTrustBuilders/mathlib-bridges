@@ -27,18 +27,37 @@ one are removed, and stay in the history and in the dataset release of their com
 
 ## Adding a bridge
 
-The goals without a bridge are the open ones. To close one, open a pull request that adds a theorem to
-its module:
+The goals without a bridge are the open ones: each has an issue labelled
+[`open bridge`](https://github.com/LeanTrustBuilders/mathlib-bridges/issues?q=is%3Aissue+is%3Aopen+label%3A%22open+bridge%22),
+with the theorem to prove. To close one, open a pull request that appends to its module
 
 ```lean
 @[bridge] theorem MathlibBridges.From<commit>.bridge.c : _root_.MathlibBridges.From<commit>.goal.c := by
   …
 ```
 
-`@[bridge]` checks that the theorem's type is the goal. A pull request may only add `@[bridge]` or
-`@[bridge_refuted]` theorems; the cone files, the goals and the pins are generated.
+or, when the two versions differ, `@[bridge_refuted]` with `¬ _root_.MathlibBridges.From<commit>.goal.c`.
+`@[bridge]` checks that the theorem's type is the goal. The pull request is merged automatically
+when the module builds, every bridge rests on Lean's standard axioms only, and it only appends
+`@[bridge]` or `@[bridge_refuted]` theorems (no `set_option`, no definitions, no other file): the
+cone files, the goals and the pins are generated.
+
+## How it moves
+
+`bump.yml` checks daily whether the library it serves (LeanMachineLearning/LML) has moved to a newer
+Mathlib. When it has, [bridge-gen](https://github.com/LeanTrustBuilders/bridge-gen) lists the Mathlib
+and Lean core declarations rewritten under the library's declarations, computes their cone from the
+Mathlib pinned here, moves the pin, replaces the module by one from that Mathlib, and proves what the
+proof ladder can; the bridges bot opens a pull request with it, merged once it builds. A declaration
+whose cone holds a changed structure, inductive type or opaque constant cannot be bridged, and the
+pull request names it.
+
+The bot is a GitHub App: its id and private key are the secrets `BRIDGES_APP_ID` and
+`BRIDGES_APP_KEY`, its login the variable `BRIDGES_BOT`; `BRIDGES_LIBRARY`, when set, names another
+library (the repository of its dataset releases).
 
 ## Datasets
 
 Every commit of `main` is extracted (trust-extract) and published as the release `dataset-<commit12>`,
-which records each goal, each bridge and the meaning hash of each `OLD` copy.
+which records each goal, each bridge and the meaning hash of each `OLD` copy. Evidence stores whose
+`store.json` lists this repository carry their reviews with it (S3's carries).
