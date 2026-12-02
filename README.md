@@ -48,13 +48,15 @@ cone files, the goals and the pins are generated.
 Mathlib. When it has, [bridge-gen](https://github.com/LeanTrustBuilders/bridge-gen) lists the Mathlib
 and Lean core declarations rewritten under the library's declarations, computes their cone from the
 Mathlib pinned here, moves the pin, replaces the module by one from that Mathlib, and proves what the
-proof ladder can; the bridges bot opens a pull request with it, merged once it builds. A declaration
+proof ladder can, and it is merged once it builds. A declaration
 whose cone holds a changed structure, inductive type or opaque constant cannot be bridged, and the
 pull request names it.
 
-The bot is a GitHub App: its id and private key are the secrets `BRIDGES_APP_ID` and
-`BRIDGES_APP_KEY`, its login the variable `BRIDGES_BOT`; `BRIDGES_LIBRARY`, when set, names another
-library (the repository of its dataset releases).
+A GitHub App is optional. With one (its id and private key the secrets `BRIDGES_APP_ID` and
+`BRIDGES_APP_KEY`, its login the variable `BRIDGES_BOT`), the bot opens the bump's pull request and
+merges it once it builds. Without one, the workflows' own token pushes a branch, starts its Build,
+and merges it if it passes; contributions are merged the same way. `BRIDGES_LIBRARY`, when set,
+names another library (the repository of its dataset releases).
 
 ## Datasets
 

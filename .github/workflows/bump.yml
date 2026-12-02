@@ -4,8 +4,12 @@ name: Bump
 # releases; LeanMachineLearning/LML by default) has moved to a newer Mathlib, moves this repository to
 # it: a new bridges module from the Mathlib pinned here, its goals the Mathlib and Lean core
 # declarations rewritten under the library's declarations, proved by the ladder where it can
-# (bridge-gen bump). The bridges bot opens a pull request with it, which merge.yml merges once it
-# builds. Checks daily; `old` and `new` (the library's commits) choose the two versions by hand.
+# (bridge-gen bump). Checks daily; `old` and `new` (the library's commits) choose the two versions.
+#
+# With a bridges bot (a GitHub App: secrets BRIDGES_APP_ID and BRIDGES_APP_KEY, variable BRIDGES_BOT),
+# the bot opens a pull request, which merge.yml merges once it builds. Without one, the workflow's own
+# token pushes a branch and starts its Build, and merges it into main if it passes: a push or a pull
+# request made with that token starts no workflow, a dispatch does.
 
 on:
   schedule:
@@ -19,28 +23,32 @@ on:
         description: The library's commit on the newer Mathlib (default its latest dataset)
         default: ''
 
-permissions: {}
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: bump
 
 jobs:
   bump:
-    # until the bridges bot is set up (the variable BRIDGES_BOT), nothing to do
-    if: vars.BRIDGES_BOT != ''
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    env:
+      APP_ID: ${{ secrets.BRIDGES_APP_ID }}
     steps:
       - name: Make room for two Mathlibs
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
       - id: app
+        if: env.APP_ID != ''
         uses: actions/create-github-app-token@v1
         with:
           app-id: ${{ secrets.BRIDGES_APP_ID }}
           private-key: ${{ secrets.BRIDGES_APP_KEY }}
       - uses: actions/checkout@v4
         with:
-          token: ${{ steps.app.outputs.token }}
+          token: ${{ steps.app.outputs.token || github.token }}
       - name: elan
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -52,7 +60,7 @@ jobs:
       - name: Bump
         id: bump
         env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
           LIBRARY: ${{ vars.BRIDGES_LIBRARY || 'LeanMachineLearning/LML' }}
           OLD: ${{ inputs.old }}
           NEW: ${{ inputs.new }}
@@ -61,26 +69,42 @@ jobs:
           bridge-gen bump --library "$LIBRARY" ${OLD:+--old "$OLD"} ${NEW:+--new "$NEW"} \
             --work "$RUNNER_TEMP/bump" --summary "$RUNNER_TEMP/summary.json"
           if [ -f "$RUNNER_TEMP/summary.json" ]; then echo "moved=true" >> "$GITHUB_OUTPUT"; fi
-      - name: Open the pull request
+      - name: Commit, and open the pull request or land the branch
         if: steps.bump.outputs.moved == 'true'
         env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
-          BOT: ${{ vars.BRIDGES_BOT }}
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          BOT: ${{ env.APP_ID != '' && vars.BRIDGES_BOT || 'github-actions[bot]' }}
+          WITH_APP: ${{ env.APP_ID != '' }}
         run: |
           set -euo pipefail
           s="$RUNNER_TEMP/summary.json"
           old=$(jq -r .old.rev "$s"); new=$(jq -r .new.rev "$s")
           branch="bump-${new:0:12}"
+          title="Bridges from Mathlib ${old:0:7} into ${new:0:7}"
           id=$(gh api "users/$BOT" --jq .id)
           git switch -c "$branch"
           git add -A
-          git -c user.name="$BOT" -c user.email="$id+$BOT@users.noreply.github.com" \
-            commit -q -m "Bridges from Mathlib ${old:0:7} into ${new:0:7}"
+          git -c user.name="$BOT" -c user.email="$id+$BOT@users.noreply.github.com" commit -q -m "$title"
           git push -q -f origin "$branch"
           body=$(jq -r '"\(.library) moved from Mathlib `\(.old.rev[0:12])` (Lean \(.old.toolchain | split(":v")[1])) to `\(.new.rev[0:12])` (Lean \(.new.toolchain | split(":v")[1])).\n\n" +
             "Declarations to bridge: \(.roots | length); proved by the ladder: \(.proved // 0)" +
             (if .constants then "; cone of \(.constants) constants in \(.rounds) rounds." else "." end) +
             (if (.blocked // {} | length) > 0 then "\n\nCannot be bridged (their cones hold a changed structure, inductive type or opaque constant): " + ([.blocked | keys[] | "`\(.)`"] | join(", ")) + "." else "" end) +
             "\n\nThe goals left open become issues once this is merged."' "$s")
-          gh pr create --head "$branch" --title "Bridges from Mathlib ${old:0:7} into ${new:0:7}" --body "$body" \
-            || gh pr edit "$branch" --body "$body"
+          # a pull request, for the record; without the App, possible only where Actions may open them
+          gh pr create --head "$branch" --title "$title" --body "$body" || gh pr edit "$branch" --body "$body" || true
+          [ "$WITH_APP" = true ] && exit 0          # the pull request starts Build, merge.yml merges it
+          sha=$(git rev-parse HEAD)
+          gh workflow run build.yml --ref "$branch"
+          for _ in $(seq 30); do
+            run=$(gh run list -w build.yml -b "$branch" -e workflow_dispatch -L 5 --json databaseId,headSha \
+              --jq ".[] | select(.headSha == \"$sha\") | .databaseId" | head -1)
+            [ -n "$run" ] && break; sleep 10
+          done
+          gh run watch "$run" --exit-status > /dev/null
+          if gh pr view "$branch" > /dev/null 2>&1; then
+            gh pr merge "$branch" --squash --match-head-commit "$sha"
+          else
+            git push -q origin "$branch:main"
+          fi
+          gh workflow run build.yml --ref main            # a merge with this token starts no Build
