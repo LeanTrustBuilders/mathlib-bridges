@@ -170,3 +170,82 @@ bridge_import "MathlibBridges/Fromfc4f59e.json"
   all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.Nat.find])
   all_goals (try rfl)
   all_goals (first | rfl | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithBot.instInfSet]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.instSupSet]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.lattice]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.instInfSetEReal]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.conditionallyCompleteLattice]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.linearOrder]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.instLinearOrderENat]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.instSupSetEReal]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.ENNReal.instCompleteLinearOrder]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.Nat.findX]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.instLinearOrderEReal]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.Nat.find]; rfl))
+
+/-- Lean 4.37 defines `WellFounded.fixF` through a choice of the fixpoint graph, where 4.36 used `Acc.rec`: both unfold the same way (`WellFounded.fixF_eq`), so they agree, by induction on accessibility. -/
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.WellFounded.fixF.{u, v} :
+    _root_.MathlibBridges.Fromfc4f59e.goal.WellFounded.fixF.{u, v} := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.WellFounded.fixF
+  intro α r C F x a
+  induction a with
+  | intro x h ih =>
+    rw [_root_.WellFounded.fixF_eq]
+    exact congrArg (F x) (funext fun y => funext fun hr => ih y hr)
+
+/-- `WellFounded.fix` is `fixF` applied to the accessibility proof. -/
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.WellFounded.fix.{u, v} :
+    _root_.MathlibBridges.Fromfc4f59e.goal.WellFounded.fix.{u, v} := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.WellFounded.fix
+  intro α C r hwf F x
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.WellFounded.fix _root_.WellFounded.fix
+  exact _root_.MathlibBridges.Fromfc4f59e.bridge.WellFounded.fixF F x _
+
+/-- The infimum of a set of naturals is its `Nat.find`, bridged. -/
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.Nat.instInfSet :
+    _root_.MathlibBridges.Fromfc4f59e.goal.Nat.instInfSet := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.Nat.instInfSet
+  have h := @_root_.MathlibBridges.Fromfc4f59e.bridge.Nat.find
+  unfold _root_.MathlibBridges.Fromfc4f59e.goal.Nat.find at h
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.Nat.instInfSet _root_.Nat.instInfSet
+  apply congrArg InfSet.mk
+  funext s
+  by_cases hc : ∃ n, n ∈ s
+  · classical
+    rw [dite_eq_left hc, dite_eq_left hc]; exact h hc
+  · rw [dite_eq_right hc, dite_eq_right hc]
+
+/-- The supremum of a set of naturals is the `Nat.find` of its upper bounds, bridged. -/
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.Nat.instSupSet :
+    _root_.MathlibBridges.Fromfc4f59e.goal.Nat.instSupSet := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.Nat.instSupSet
+  have h := @_root_.MathlibBridges.Fromfc4f59e.bridge.Nat.find
+  unfold _root_.MathlibBridges.Fromfc4f59e.goal.Nat.find at h
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.Nat.instSupSet _root_.Nat.instSupSet
+  apply congrArg SupSet.mk
+  funext s
+  by_cases hc : ∃ n, ∀ a ∈ s, a ≤ n
+  · classical
+    rw [dite_eq_left hc, dite_eq_left hc]; exact h hc
+  · rw [dite_eq_right hc, dite_eq_right hc]
+
+/-- The same structure on the bridged `sSup` and `sInf`, its proofs aside. -/
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.Nat.instConditionallyCompleteLinearOrderBot :
+    _root_.MathlibBridges.Fromfc4f59e.goal.Nat.instConditionallyCompleteLinearOrderBot := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.Nat.instConditionallyCompleteLinearOrderBot
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.Nat.instConditionallyCompleteLinearOrderBot
+    _root_.Nat.instConditionallyCompleteLinearOrderBot
+  dsimp only
+  congr
+  · exact @_root_.MathlibBridges.Fromfc4f59e.bridge.Nat.instSupSet
+  · exact @_root_.MathlibBridges.Fromfc4f59e.bridge.Nat.instInfSet
+  all_goals exact proof_irrel_heq _ _
+
+/-- The old `sSup` on `ℕ∞` spelled out `WithTop`'s: the same cases, read in `WithTop ℕ` instead of `ℕ∞`; its `sInf` agrees once Nat's order is bridged. -/
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.instCompleteLinearOrderENat :
+    _root_.MathlibBridges.Fromfc4f59e.goal.instCompleteLinearOrderENat := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.instCompleteLinearOrderENat
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderENat _root_.instCompleteLinearOrderENat
+  congr
+  · funext S
+    unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderENat._aux_1
+    rw [@_root_.MathlibBridges.Fromfc4f59e.bridge.Nat.instConditionallyCompleteLinearOrderBot]
+    -- the old formula is stated in `WithTop ℕ`, the new one in `ℕ∞`: the same conditions
+    split_ifs with h1 h2 h3 h4 h5
+    · rfl
+    · exact absurd (Or.inl h1) h2
+    · exact False.elim (h4.elim h1 fun h => h h3)
+    · rfl
+    · rfl
+    · exact absurd (Or.inr h3) h5
+  · funext S
+    unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderENat._aux_4
+    rw [@_root_.MathlibBridges.Fromfc4f59e.bridge.Nat.instConditionallyCompleteLinearOrderBot]
