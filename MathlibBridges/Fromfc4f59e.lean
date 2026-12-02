@@ -6,3 +6,167 @@ declaration it marks, and the bridges proved so far. -/
 
 bridge_import "MathlibBridges/Fromfc4f59e.json"
 
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.WithBot.instInfSet.{u_1} : _root_.MathlibBridges.Fromfc4f59e.goal.WithBot.instInfSet.{u_1} := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.WithBot.instInfSet
+  intros
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.WithBot.instInfSet _root_.WithBot.instInfSet; grind
+
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.WithTop.instSupSet.{u_1} : _root_.MathlibBridges.Fromfc4f59e.goal.WithTop.instSupSet.{u_1} := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.WithTop.instSupSet
+  intros
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.WithTop.instSupSet _root_.WithTop.instSupSet; grind
+
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.WithTop.lattice.{u_1} : _root_.MathlibBridges.Fromfc4f59e.goal.WithTop.lattice.{u_1} := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.WithTop.lattice
+  intros
+  rfl
+
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.instInfSetEReal : _root_.MathlibBridges.Fromfc4f59e.goal.instInfSetEReal := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.instInfSetEReal
+  intros
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instInfSetEReal _root_.instInfSetEReal; (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instInfSetEReal._aux_1); (try unfold _root_.instInfSetEReal._aux_1); (try rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithBot.instInfSet]); (try rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.instSupSet]); (try rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.lattice]); rfl
+
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.WithTop.conditionallyCompleteLattice.{u_5} : _root_.MathlibBridges.Fromfc4f59e.goal.WithTop.conditionallyCompleteLattice.{u_5} := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.WithTop.conditionallyCompleteLattice
+  intros
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.WithTop.conditionallyCompleteLattice _root_.WithTop.conditionallyCompleteLattice
+  congr 1 <;> (try rfl)
+  congr 1 <;> (try rfl)
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithBot.instInfSet])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.instSupSet])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.lattice])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.instInfSetEReal])
+  all_goals (try rfl)
+  all_goals (first | rfl | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithBot.instInfSet]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.instSupSet]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.lattice]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.instInfSetEReal]; rfl))
+
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.WithTop.linearOrder.{u_1} : _root_.MathlibBridges.Fromfc4f59e.goal.WithTop.linearOrder.{u_1} := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.WithTop.linearOrder
+  intros
+  rfl
+
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.instLinearOrderENat : _root_.MathlibBridges.Fromfc4f59e.goal.instLinearOrderENat := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.instLinearOrderENat
+  intros
+  rfl
+
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.instSupSetEReal : _root_.MathlibBridges.Fromfc4f59e.goal.instSupSetEReal := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.instSupSetEReal
+  intros
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instSupSetEReal _root_.instSupSetEReal; (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instSupSetEReal._aux_1); (try unfold _root_.instSupSetEReal._aux_1); (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithBot.instInfSet]); (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.instSupSet]); (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.lattice]); (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.instInfSetEReal]); (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.conditionallyCompleteLattice]); (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.linearOrder]); (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.instLinearOrderENat]); rfl
+
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.ENNReal.instCompleteLinearOrder : _root_.MathlibBridges.Fromfc4f59e.goal.ENNReal.instCompleteLinearOrder := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.ENNReal.instCompleteLinearOrder
+  intros
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder _root_.ENNReal.instCompleteLinearOrder
+  congr 1 <;> (try rfl)
+  congr 1 <;> (try rfl)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._aux_1)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._proof_3)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._aux_4)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._proof_6)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._aux_7)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._proof_9)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._aux_10)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._proof_12)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._aux_13)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._proof_15)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._aux_16)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._proof_18)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._aux_19)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._proof_21)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._aux_22)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._aux_24)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._aux_26)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.ENNReal.instCompleteLinearOrder._proof_28)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._aux_1)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._proof_3)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._aux_4)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._proof_6)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._aux_7)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._proof_9)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._aux_10)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._proof_12)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._aux_13)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._proof_15)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._aux_16)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._proof_18)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._aux_19)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._proof_21)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._aux_22)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._aux_24)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._aux_26)
+  all_goals (try unfold _root_.ENNReal.instCompleteLinearOrder._proof_28)
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithBot.instInfSet])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.instSupSet])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.lattice])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.instInfSetEReal])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.conditionallyCompleteLattice])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.linearOrder])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.instLinearOrderENat])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.instSupSetEReal])
+  all_goals (try rfl)
+  all_goals (first | rfl | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithBot.instInfSet]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.instSupSet]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.lattice]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.instInfSetEReal]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.conditionallyCompleteLattice]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.linearOrder]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.instLinearOrderENat]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.instSupSetEReal]; rfl))
+
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.Nat.findX : _root_.MathlibBridges.Fromfc4f59e.goal.Nat.findX := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.Nat.findX
+  intros
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.Nat.findX _root_.Nat.findX; grind
+
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.instLinearOrderEReal : _root_.MathlibBridges.Fromfc4f59e.goal.instLinearOrderEReal := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.instLinearOrderEReal
+  intros
+  rfl
+
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.Nat.find : _root_.MathlibBridges.Fromfc4f59e.goal.Nat.find := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.Nat.find
+  intros
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.Nat.find _root_.Nat.find; grind
+
+@[bridge] theorem MathlibBridges.Fromfc4f59e.bridge.instCompleteLinearOrderEReal : _root_.MathlibBridges.Fromfc4f59e.goal.instCompleteLinearOrderEReal := by
+  delta _root_.MathlibBridges.Fromfc4f59e.goal.instCompleteLinearOrderEReal
+  intros
+  unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal _root_.instCompleteLinearOrderEReal
+  congr 1 <;> (try rfl)
+  congr 1 <;> (try rfl)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._proof_1)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._proof_2)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._proof_3)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._proof_4)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._aux_5)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._proof_7)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._aux_8)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._proof_10)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._aux_11)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._proof_13)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._aux_14)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._proof_16)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._proof_17)
+  all_goals (try unfold _root_.MathlibBridges.Fromfc4f59e.OLD.instCompleteLinearOrderEReal._proof_18)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._proof_1)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._proof_2)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._proof_3)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._proof_4)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._aux_5)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._proof_7)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._aux_8)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._proof_10)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._aux_11)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._proof_13)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._aux_14)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._proof_16)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._proof_17)
+  all_goals (try unfold _root_.instCompleteLinearOrderEReal._proof_18)
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithBot.instInfSet])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.instSupSet])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.lattice])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.instInfSetEReal])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.conditionallyCompleteLattice])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.linearOrder])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.instLinearOrderENat])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.instSupSetEReal])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.ENNReal.instCompleteLinearOrder])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.Nat.findX])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.instLinearOrderEReal])
+  all_goals (try rw [_root_.MathlibBridges.Fromfc4f59e.bridge.Nat.find])
+  all_goals (try rfl)
+  all_goals (first | rfl | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithBot.instInfSet]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.instSupSet]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.lattice]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.instInfSetEReal]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.conditionallyCompleteLattice]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.WithTop.linearOrder]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.instLinearOrderENat]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.instSupSetEReal]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.ENNReal.instCompleteLinearOrder]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.Nat.findX]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.instLinearOrderEReal]; rfl) | (rw [← _root_.MathlibBridges.Fromfc4f59e.bridge.Nat.find]; rfl))
