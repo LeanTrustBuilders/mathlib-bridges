@@ -1,0 +1,18 @@
+name = "MathlibBridges"
+version = "0.1.0"
+defaultTargets = ["MathlibBridges"]
+
+# The Mathlib the bridges lead into: the one the libraries with records use.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+
+# bridge_import and @[bridge].
+[[require]]
+name = "TrustAnnotations"
+git = "https://github.com/LeanTrustBuilders/annotations"
+rev = "ca6e6e729eb118a2928c554d4a9f1b979dc09018"
+
+[[lean_lib]]
+name = "MathlibBridges"

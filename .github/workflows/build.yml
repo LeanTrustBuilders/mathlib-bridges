@@ -1,0 +1,67 @@
+name: Build
+
+# Builds the bridges, and on main extracts the dataset and publishes it as the release
+# dataset-<commit12>. Lean runs code while elaborating, so the job that builds holds only a read
+# token; the job that publishes runs no Lean.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+          use-mathlib-cache: true
+      - name: Extract the dataset
+        if: github.event_name != 'pull_request'
+        id: extract
+        uses: LeanTrustBuilders/extractor/extract@a63277f7ee4c025d8c9f8c864bc8ce07911d79b4
+        with:
+          root: MathlibBridges
+          repo: ${{ github.repository }}
+          check: meaning
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dataset
+          path: ${{ steps.extract.outputs.dataset }}
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dataset
+          path: dataset
+      - name: Publish the dataset as the release dataset-<commit12>
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="dataset-${GITHUB_SHA:0:12}"
+          tar -czf dataset.tar.gz -C dataset .
+          notes="The dataset (S2) of $GITHUB_REPOSITORY at $GITHUB_SHA, by trust-extract."
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$tag" dataset.tar.gz -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" dataset.tar.gz -R "$GITHUB_REPOSITORY" --latest=false \
+              --target "$GITHUB_SHA" --title "Dataset of $GITHUB_REPOSITORY at ${GITHUB_SHA:0:12}" --notes "$notes"
+          fi
