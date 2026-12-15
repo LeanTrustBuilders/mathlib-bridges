@@ -42,6 +42,11 @@ when the module builds, every bridge rests on Lean's standard axioms only, and i
 `@[bridge]` or `@[bridge_refuted]` theorems (no `set_option`, no definitions, no other file): the
 cone files, the goals and the pins are generated.
 
+A definition can be **characterized** instead, in
+[mathlib-catalogue](https://github.com/LeanTrustBuilders/mathlib-catalogue): a theorem, proved on both
+Mathlibs, that it is the one object with a property. It carries the same reviews without the old version,
+which helps when the old version cannot be rebuilt, its cone holding a structure that changed.
+
 ## How it moves
 
 `bump.yml` checks daily whether the library it serves (LeanMachineLearning/LML) has moved to a newer
