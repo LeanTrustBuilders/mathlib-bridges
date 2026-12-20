@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q "git+https://github.com/LeanTrustBuilders/bridge-gen@v0.4.0"
+      - run: pip install -q "git+https://github.com/LeanTrustBuilders/bridge-gen@v0.6.0"
       - name: Only bridges added
         if: github.event_name == 'pull_request' && github.event.pull_request.user.login != vars.BRIDGES_BOT
         run: bridge-gen check --base "origin/${{ github.base_ref }}"
@@ -40,7 +40,7 @@ jobs:
       - name: Extract the dataset
         if: github.event_name != 'pull_request'
         id: extract
-        uses: LeanTrustBuilders/extractor/extract@a63277f7ee4c025d8c9f8c864bc8ce07911d79b4
+        uses: LeanTrustBuilders/extractor/extract@cf3fce031d9935d1d8c5853c5c75522432eb95ac # v0.21.2-lean-v4.38.0-rc2
         with:
           root: MathlibBridges
           repo: ${{ github.repository }}
@@ -82,7 +82,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q "git+https://github.com/LeanTrustBuilders/bridge-gen@v0.4.0"
+      - run: pip install -q "git+https://github.com/LeanTrustBuilders/bridge-gen@v0.6.0"
       - name: File the open goals as issues, close the settled ones
         env:
           GH_TOKEN: ${{ github.token }}
