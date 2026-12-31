@@ -6,13 +6,13 @@ defaultTargets = ["MathlibBridges"]
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+rev = "3b556f815b813d7d43e156c4ffc2c07abb413ce0"
 
 # bridge_import and @[bridge].
 [[require]]
 name = "TrustAnnotations"
 git = "https://github.com/LeanTrustBuilders/annotations"
-rev = "6173c94bce48ca32e603eb39b30da45119046d42"
+rev = "fa49ebc37ef7247ee7dec00d8a97fa5d44c0c72c"
 
 [[lean_lib]]
 name = "MathlibBridges"
